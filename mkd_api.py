@@ -1,13 +1,12 @@
 # mkd_api.py: el único archivo que habla con la API del banco
 
 import os
-
-import requests
 from dotenv import load_dotenv
+import requests
 
-load_dotenv()  # lee el archivo .env
+load_dotenv()
 
-BASE_URL = os.getenv("MKD_BASE_URL")
+BASE_URL = os.getenv("MKD_BASE_URL", "https://banco.passerlabs.com")
 CLIENT_ID = os.getenv("MKD_CLIENT_ID")
 CLIENT_SECRET = os.getenv("MKD_CLIENT_SECRET")
 
