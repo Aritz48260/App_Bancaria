@@ -1,5 +1,7 @@
 import json
 
+import requests
+
 from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, url_for
@@ -126,6 +128,14 @@ def alertas():
     lista = mkd_api.pedir("/api/v1/alerts?limit=500")
     hora = datetime.now().strftime("%d/%m/%Y a las %H:%M:%S")
     return render_template("alertas.html", alertas=lista, hora=hora)
+
+    # Si el banco no contesta (no hay red, está caído o tarda más de 10 segundos),
+# requests da un error. Pase en la página que pase, en vez del error técnico
+# enseñamos un aviso con un enlace para reintentar.
+@app.errorhandler(requests.RequestException)
+def banco_no_responde(error):
+    print("No se ha podido conectar con el banco:", type(error).__name__)
+    return render_template("sin_conexion.html"), 503
 
 if __name__ == "__main__":
     app.run(debug=True)
