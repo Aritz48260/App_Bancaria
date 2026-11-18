@@ -1,5 +1,7 @@
 import json
 
+from datetime import datetime
+
 from flask import Flask, redirect, render_template, request, url_for
 
 import mkd_api
@@ -108,6 +110,22 @@ def revocar_tarjeta():
 
     # Revocada: a la lista, donde se verá con su estado nuevo
     return redirect(url_for("tarjetas"))
+
+    # Transacciones: se las pedimos al banco y las enseñamos en una tabla.
+# El banco da 100 si no le decimos nada; le pedimos 500, que es su máximo.
+@app.route("/transacciones")
+def transacciones():
+    lista = mkd_api.pedir("/api/v1/transactions?limit=500")
+    hora = datetime.now().strftime("%d/%m/%Y a las %H:%M:%S")
+    return render_template("transacciones.html", transacciones=lista, hora=hora)
+
+
+# Alertas de seguridad: igual que las transacciones
+@app.route("/alertas")
+def alertas():
+    lista = mkd_api.pedir("/api/v1/alerts?limit=500")
+    hora = datetime.now().strftime("%d/%m/%Y a las %H:%M:%S")
+    return render_template("alertas.html", alertas=lista, hora=hora)
 
 if __name__ == "__main__":
     app.run(debug=True)

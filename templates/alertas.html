@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Alertas de seguridad</title>
+</head>
+<body>
+  <h1>Alertas de seguridad</h1>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('alertas') }}">Actualizar</a></p>
+
+  {% if alertas is none %}
+    <p>No se han podido cargar las alertas. Inténtalo más tarde.</p>
+  {% elif not alertas %}
+    <p>No hay ninguna alerta.</p>
+  {% else %}
+    <table border="1" cellpadding="6">
+      <tr>
+        <th>Fecha (UTC)</th>
+        <th>Alerta</th>
+        <th>Nivel</th>
+        <th>Estado</th>
+      </tr>
+      {% for a in alertas %}
+      <tr>
+        <td>{{ a.created_at[:16] | replace("T", " ") if a.created_at else "no disponible" }}</td>
+        <td>{{ a.title or "no disponible" }}</td>
+        <td>{{ a.severity or "no disponible" }}</td>
+        <td>{{ a.status or "no disponible" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

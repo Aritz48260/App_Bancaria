@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Transacciones</title>
+</head>
+<body>
+  <h1>Transacciones</h1>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('transacciones') }}">Actualizar</a></p>
+
+  {% if transacciones is none %}
+    <p>No se han podido cargar las transacciones. Inténtalo más tarde.</p>
+  {% elif not transacciones %}
+    <p>No hay ninguna transacción.</p>
+  {% else %}
+    <table border="1" cellpadding="6">
+      <tr>
+        <th>Fecha (UTC)</th>
+        <th>Comercio</th>
+        <th>Importe</th>
+        <th>Estado</th>
+      </tr>
+      {% for t in transacciones %}
+      <tr>
+        <td>{{ t.created_at[:16] | replace("T", " ") if t.created_at else "no disponible" }}</td>
+        <td>{{ t.merchant_name or "no disponible" }}</td>
+        <td>{{ t.amount or "no disponible" }} {{ t.currency or "" }}</td>
+        <td>{{ t.status or "no disponible" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>
