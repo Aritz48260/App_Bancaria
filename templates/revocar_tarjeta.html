@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Revocar tarjeta virtual</title>
+</head>
+<body>
+  <h1>Revocar tarjeta virtual</h1>
+
+  {% if not tarjetas %}
+    <p>No tienes tarjetas virtuales activas.</p>
+  {% else %}
+    <p>Una tarjeta revocada no se puede volver a usar nunca. No tiene vuelta atrás.</p>
+
+    <form method="post">
+      <p>
+        <label>Tarjeta:
+          <select name="id_tarjeta" required>
+            <option value="">Elige una tarjeta</option>
+            {% for t in tarjetas %}
+              <option value="{{ t.id }}">{{ t.masked_pan }}, {% if t.is_single_use %}un solo uso{% else %}permanente{% endif %}, límite {{ t.credit_limit }} €</option>
+            {% endfor %}
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" name="confirmo" value="si" required>
+          Confirmo que quiero revocar esta tarjeta
+        </label>
+      </p>
+      <button type="submit">Revocar tarjeta</button>
+    </form>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

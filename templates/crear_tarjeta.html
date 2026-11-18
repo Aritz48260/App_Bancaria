@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Crear tarjeta virtual</title>
+</head>
+<body>
+  <h1>Crear tarjeta virtual</h1>
+
+  <form method="post">
+    <p>
+      <label>Tipo de uso:
+        <select name="tipo_uso">
+          <option value="SINGLE_USE">Un solo uso</option>
+          <option value="PERMANENT">Permanente</option>
+        </select>
+      </label>
+    </p>
+    <p>
+      <label>Límite en euros (de 0,01 a 4000):
+        <input type="number" name="limite" min="0.01" max="4000" step="0.01" required>
+      </label>
+    </p>
+    <p>
+      <label>Caduca dentro de (días: hasta 90 si es de un solo uso, hasta 1095 si es permanente):
+        <input type="number" name="dias" min="1" max="1095" value="30" required>
+      </label>
+    </p>
+    <p>
+      <label>
+        <input type="checkbox" name="confirmo" value="si" required>
+        Confirmo que quiero crear esta tarjeta
+      </label>
+    </p>
+    <button type="submit">Crear tarjeta</button>
+  </form>
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

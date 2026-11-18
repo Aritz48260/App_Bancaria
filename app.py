@@ -1,6 +1,6 @@
 import json
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request, url_for
 
 import mkd_api
 
@@ -23,6 +23,91 @@ def tarjetas():
         texto = json.dumps(lista, indent=2, ensure_ascii=False)
     return render_template("resultado.html", titulo="Mis tarjetas", texto=texto)
 
+
+# Crear tarjeta virtual: con GET enseña el formulario, con POST la crea
+@app.route("/crear-tarjeta", methods=["GET", "POST"])
+def crear_tarjeta():
+    if request.method == "GET":
+        return render_template("crear_tarjeta.html")
+
+    # Llegan los datos del formulario. Los volvemos a comprobar aquí,
+    # porque lo que comprueba el navegador un atacante se lo puede saltar.
+    if request.form.get("confirmo") != "si":
+        texto = "No se ha creado nada: falta marcar la casilla de confirmación."
+        return render_template("resultado.html", titulo="Crear tarjeta", texto=texto)
+
+    error = "Datos no válidos: el límite va de 0,01 a 4000 €, y los días de 1 a 90 si es de un solo uso o de 1 a 1095 si es permanente."
+    tipo_uso = request.form.get("tipo_uso")
+    try:
+        limite = float(request.form.get("limite"))
+        dias = int(request.form.get("dias"))
+    except (TypeError, ValueError):
+        return render_template("resultado.html", titulo="Crear tarjeta", texto=error)
+    # Normas del banco: como mucho 4000 € (el crédito de la cuenta),
+    # y las de un solo uso caducan como mucho a los 90 días
+    tipo_ok = tipo_uso in ("SINGLE_USE", "PERMANENT")
+    limite_ok = 0 < limite <= 4000
+    if tipo_uso == "SINGLE_USE":
+        dias_max = 90
+    else:
+        dias_max = 1095
+    dias_ok = 1 <= dias <= dias_max
+    if not (tipo_ok and limite_ok and dias_ok):
+        return render_template("resultado.html", titulo="Crear tarjeta", texto=error)
+
+    nueva, motivo = mkd_api.crear_tarjeta_virtual(tipo_uso, limite, dias)
+    if nueva is None:
+        texto = "No se ha creado la tarjeta. " + motivo
+        return render_template("resultado.html", titulo="Crear tarjeta", texto=texto)
+
+    # Creada: mandamos al navegador a la lista. Así, si pulsas F5, no se crea otra.
+    return redirect(url_for("tarjetas"))
+# Las tarjetas que se pueden revocar: las virtuales que siguen activas
+def tarjetas_revocables():
+    lista = mkd_api.pedir("/api/v1/cards")
+    if lista is None:
+        return None
+    revocables = []
+    for t in lista:
+        if t["type"] == "VIRTUAL" and t["status"] == "ACTIVE":
+            revocables.append(t)
+    return revocables
+
+
+# Revocar tarjeta virtual: con GET enseña el formulario, con POST la revoca
+@app.route("/revocar-tarjeta", methods=["GET", "POST"])
+def revocar_tarjeta():
+    revocables = tarjetas_revocables()
+    if revocables is None:
+        texto = "No se han podido cargar las tarjetas. Inténtalo más tarde."
+        return render_template("resultado.html", titulo="Revocar tarjeta", texto=texto)
+
+    if request.method == "GET":
+        return render_template("revocar_tarjeta.html", tarjetas=revocables)
+
+    # Llega el formulario: lo comprobamos todo en el servidor
+    if request.form.get("confirmo") != "si":
+        texto = "No se ha revocado nada: falta marcar la casilla de confirmación."
+        return render_template("resultado.html", titulo="Revocar tarjeta", texto=texto)
+
+    # El id va a ir dentro de la dirección del banco, así que solo aceptamos
+    # el de una de nuestras tarjetas revocables, nunca uno inventado.
+    id_tarjeta = request.form.get("id_tarjeta")
+    valida = False
+    for t in revocables:
+        if t["id"] == id_tarjeta:
+            valida = True
+    if not valida:
+        texto = "No se ha revocado nada: esa tarjeta no se puede revocar."
+        return render_template("resultado.html", titulo="Revocar tarjeta", texto=texto)
+
+    revocada, motivo = mkd_api.revocar_tarjeta_virtual(id_tarjeta)
+    if revocada is None:
+        texto = "No se ha revocado la tarjeta. " + motivo
+        return render_template("resultado.html", titulo="Revocar tarjeta", texto=texto)
+
+    # Revocada: a la lista, donde se verá con su estado nuevo
+    return redirect(url_for("tarjetas"))
 
 if __name__ == "__main__":
     app.run(debug=True)

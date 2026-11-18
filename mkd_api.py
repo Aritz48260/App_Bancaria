@@ -33,6 +33,51 @@ def pedir(ruta):
         return None
     return respuesta.json()
 
+def crear_tarjeta_virtual(tipo_uso, limite, dias):
+    # Devuelve dos cosas: (la tarjeta nueva, None) si sale bien,
+    # o (None, el motivo) si no se ha podido crear
+    token = obtener_token()
+    if token is None:
+        return None, "No se ha podido conectar con el banco. Inténtalo más tarde."
+    respuesta = requests.post(
+        BASE_URL + "/api/v1/cards/virtual",
+        headers={
+            "Authorization": "Bearer " + token
+        },
+        json={
+            "usage_type": tipo_uso,
+            "limit": limite,
+            "expires_in_days": dias
+        },
+        timeout=10
+    )
+    if respuesta.status_code == 201:
+        return respuesta.json(), None
+    print("El banco ha contestado con el código", respuesta.status_code, respuesta.text)
+    # 409: el banco dice que no por una de sus normas, y nos dice cuál
+    if respuesta.status_code == 409:
+        return None, "El banco no lo permite: " + respuesta.json()["detail"]
+    return None, "El banco ha dado un error. Inténtalo más tarde."
+
+def revocar_tarjeta_virtual(id_tarjeta):
+    # El ejemplo del manual: un POST a la dirección de la tarjeta, sin datos.
+    # Devuelve (la tarjeta revocada, None) si sale bien, o (None, el motivo)
+    token = obtener_token()
+    if token is None:
+        return None, "No se ha podido conectar con el banco. Inténtalo más tarde."
+    respuesta = requests.post(
+        BASE_URL + "/api/v1/cards/" + id_tarjeta + "/revoke",
+        headers={
+            "Authorization": "Bearer " + token
+        },
+        timeout=10
+    )
+    if respuesta.status_code == 200:
+        return respuesta.json(), None
+    print("El banco ha contestado con el código", respuesta.status_code, respuesta.text)
+    if respuesta.status_code == 409:
+        return None, "El banco no lo permite: " + respuesta.json()["detail"]
+    return None, "El banco ha dado un error. Inténtalo más tarde."
 
 # Esto solo se ejecuta si lanzas este archivo a mano, para probar
 if __name__ == "__main__":
