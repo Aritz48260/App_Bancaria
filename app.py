@@ -1,14 +1,18 @@
-import json
-
 import requests
 
 from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, url_for
 
+from werkzeug.middleware.proxy_fix import ProxyFix
+
 import mkd_api
 
 app = Flask(__name__)
+
+# En el servidor, Apache nos pasa las visitas y nos cuenta de dónde vienen:
+# que estamos dentro de /banco, que el usuario entró por https y su IP de verdad
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 
 # La carta: la página de inicio
@@ -17,15 +21,18 @@ def inicio():
     return render_template("inicio.html")
 
 
-# Al pulsar "Ver mis tarjetas": se las pedimos al banco
+# Para que la tabla se entienda: los códigos del banco en español.
+# Si llega un código que no está aquí, se enseña tal cual.
+TIPOS = {"MAIN": "Principal", "VIRTUAL": "Virtual"}
+ESTADOS = {"ACTIVE": "Activa", "REVOKED": "Revocada", "BLOCKED": "Bloqueada"}
+
+
+# Al pulsar "Ver mis tarjetas": se las pedimos al banco y las enseñamos en una tabla
 @app.route("/tarjetas")
 def tarjetas():
     lista = mkd_api.pedir("/api/v1/cards")
-    if lista is None:
-        texto = "No se han podido cargar las tarjetas. Inténtalo más tarde."
-    else:
-        texto = json.dumps(lista, indent=2, ensure_ascii=False)
-    return render_template("resultado.html", titulo="Mis tarjetas", texto=texto)
+    hora = datetime.now().strftime("%d/%m/%Y a las %H:%M:%S")
+    return render_template("tarjetas.html", tarjetas=lista, hora=hora, tipos=TIPOS, estados=ESTADOS)
 
 
 # Crear tarjeta virtual: con GET enseña el formulario, con POST la crea
@@ -66,6 +73,8 @@ def crear_tarjeta():
 
     # Creada: mandamos al navegador a la lista. Así, si pulsas F5, no se crea otra.
     return redirect(url_for("tarjetas"))
+
+
 # Las tarjetas que se pueden revocar: las virtuales que siguen activas
 def tarjetas_revocables():
     lista = mkd_api.pedir("/api/v1/cards")
@@ -113,7 +122,8 @@ def revocar_tarjeta():
     # Revocada: a la lista, donde se verá con su estado nuevo
     return redirect(url_for("tarjetas"))
 
-    # Transacciones: se las pedimos al banco y las enseñamos en una tabla.
+
+# Transacciones: se las pedimos al banco y las enseñamos en una tabla.
 # El banco da 100 si no le decimos nada; le pedimos 500, que es su máximo.
 @app.route("/transacciones")
 def transacciones():
@@ -129,13 +139,15 @@ def alertas():
     hora = datetime.now().strftime("%d/%m/%Y a las %H:%M:%S")
     return render_template("alertas.html", alertas=lista, hora=hora)
 
-    # Si el banco no contesta (no hay red, está caído o tarda más de 10 segundos),
+
+# Si el banco no contesta (no hay red, está caído o tarda más de 10 segundos),
 # requests da un error. Pase en la página que pase, en vez del error técnico
 # enseñamos un aviso con un enlace para reintentar.
 @app.errorhandler(requests.RequestException)
 def banco_no_responde(error):
     print("No se ha podido conectar con el banco:", type(error).__name__)
     return render_template("sin_conexion.html"), 503
+
 
 if __name__ == "__main__":
     app.run(debug=True)

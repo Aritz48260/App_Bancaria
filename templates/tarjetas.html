@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mis tarjetas</title>
+</head>
+<body>
+  <h1>Mis tarjetas</h1>
+  {% for mensaje in get_flashed_messages() %}
+    <p><strong>{{ mensaje }}</strong></p>
+  {% endfor %}
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('tarjetas') }}">Actualizar</a></p>
+
+  {% if tarjetas is none %}
+    <p>No se han podido cargar las tarjetas. Inténtalo más tarde.</p>
+  {% elif not tarjetas %}
+    <p>No tienes ninguna tarjeta.</p>
+  {% else %}
+    <table border="1" cellpadding="6">
+      <tr>
+        <th>Tipo</th>
+        <th>Número</th>
+        <th>Estado</th>
+        <th>Límite (€)</th>
+        <th>Disponible (€)</th>
+        <th>Caduca</th>
+        <th>Referencia</th>
+      </tr>
+      {% for t in tarjetas %}
+      <tr>
+        <td>{{ tipos.get(t.type, t.type) or "no disponible" }}</td>
+        <td>{{ t.masked_pan or "no disponible" }}</td>
+        <td>{{ estados.get(t.status, t.status) or "no disponible" }}</td>
+        <td>{{ t.credit_limit or "no disponible" }}</td>
+        <td>{{ t.available_limit or "no disponible" }}</td>
+        <td>{{ t.expires_at[:10] if t.expires_at else "no disponible" }}</td>
+        <td>{{ t.id or "no disponible" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

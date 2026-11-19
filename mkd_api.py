@@ -79,6 +79,8 @@ def revocar_tarjeta_virtual(id_tarjeta):
         return None, "El banco no lo permite: " + respuesta.json()["detail"]
     return None, "El banco ha dado un error. Inténtalo más tarde."
 
+    
+
 # Esto solo se ejecuta si lanzas este archivo a mano, para probar
 if __name__ == "__main__":
     print("Probando la conexión con", BASE_URL)
