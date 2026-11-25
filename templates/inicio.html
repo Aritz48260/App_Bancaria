@@ -7,6 +7,16 @@
 <body>
   <h1>Mi banco</h1>
 
+  {% if session.usuario %}
+    <p>Has iniciado sesión como <strong>{{ session.nombre }}</strong> ({{ session.usuario }}).</p>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Cerrar sesión</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('login') }}">Iniciar sesión</a></p>
+  {% endif %}
+
   <p><a href="{{ url_for('tarjetas') }}">Ver mis tarjetas</a></p>
   <p><a href="{{ url_for('transacciones') }}">Ver transacciones</a></p>
   <p><a href="{{ url_for('alertas') }}">Ver alertas de seguridad</a></p>

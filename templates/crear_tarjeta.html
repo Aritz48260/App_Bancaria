@@ -8,6 +8,8 @@
   <h1>Crear tarjeta virtual</h1>
 
   <form method="post">
+    {# Código CSRF: demuestra que el formulario sale de nuestra página (técnico, apartado 5) #}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p>
       <label>Tipo de uso:
         <select name="tipo_uso">

@@ -13,6 +13,8 @@
     <p>Una tarjeta revocada no se puede volver a usar nunca. No tiene vuelta atrás.</p>
 
     <form method="post">
+      {# Código CSRF: demuestra que el formulario sale de nuestra página (técnico, apartado 5) #}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <p>
         <label>Tarjeta:
           <select name="id_tarjeta" required>
