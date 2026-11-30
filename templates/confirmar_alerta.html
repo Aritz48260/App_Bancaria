@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Confirmar alerta</title>
+</head>
+<body>
+  <h1>Confirmar alerta</h1>
+
+  {% if not alertas %}
+    <p>No hay ninguna alerta.</p>
+  {% else %}
+    <p>Confirmar una alerta le dice al banco que la habéis revisado. Se verá en su estado.</p>
+
+    <form method="post">
+      {# Código CSRF: demuestra que el formulario sale de nuestra página (técnico, apartado 5) #}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>
+        <label>Alerta:
+          <select name="id_alerta" required>
+            <option value="">Elige una alerta</option>
+            {% for a in alertas %}
+              <option value="{{ a.id }}">{{ a.title }}, nivel {{ a.severity }}, estado {{ a.status }}, del {{ a.created_at[:10] if a.created_at else "no disponible" }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" name="confirmo" value="si" required>
+          Confirmo que hemos revisado esta alerta
+        </label>
+      </p>
+      <button type="submit">Confirmar alerta</button>
+    </form>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

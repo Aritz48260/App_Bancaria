@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Consultar identidad del grupo</title>
+</head>
+<body>
+  <h1>Consultar identidad del grupo</h1>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('consultar_identidad_del_grupo') }}">Actualizar</a></p>
+
+  {% if g is none %}
+    <p>No se han podido cargar los datos del grupo. Inténtalo más tarde.</p>
+  {% else %}
+    <p>Es el grupo de las credenciales del banco que usa el servidor. La app solo ve las tarjetas, transacciones y alertas de este grupo.</p>
+    <table border="1" cellpadding="6">
+      <tr><th>Grupo</th><td>{{ g.name or "no disponible" }}</td></tr>
+      <tr><th>Código</th><td>{{ g.code or "no disponible" }}</td></tr>
+      <tr><th>Empresa</th><td>{{ g.company_name or "no disponible" }}</td></tr>
+      <tr>
+        <th>Qué dejan hacer las credenciales</th>
+        <td>
+          {% if g.scopes is undefined or g.scopes is none %}
+            no disponible
+          {% elif not g.scopes %}
+            nada
+          {% else %}
+            <ul>
+              {% for p in g.scopes %}
+                <li>{{ permisos.get(p, p) }} ({{ p }})</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Referencia</th><td>{{ g.group_id or "no disponible" }}</td></tr>
+    </table>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

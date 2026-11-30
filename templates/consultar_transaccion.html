@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Consultar transacción</title>
+</head>
+<body>
+  <h1>Consultar transacción</h1>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('consultar_transaccion', id_transaccion=id_transaccion) }}">Actualizar</a></p>
+
+  <table border="1" cellpadding="6">
+    <tr><th>Fecha (UTC)</th><td>{{ t.created_at[:16] | replace("T", " ") if t.created_at else "no disponible" }}</td></tr>
+    <tr><th>Comercio</th><td>{{ t.merchant_name or "no disponible" }}</td></tr>
+    <tr><th>País del comercio</th><td>{{ t.merchant_country or "no disponible" }}</td></tr>
+    <tr><th>Tipo de comercio (MCC)</th><td>{{ t.mcc or "no disponible" }}</td></tr>
+    <tr><th>Importe</th><td>{{ t.amount or "no disponible" }} {{ t.currency or "" }}</td></tr>
+    <tr><th>Estado</th><td>{{ t.status or "no disponible" }}</td></tr>
+    <tr><th>Nivel de riesgo</th><td>{{ t.risk_level or "no disponible" }}</td></tr>
+    {# Con "is number", una puntuación 0 sale como 0 y no como "no disponible" #}
+    <tr><th>Puntuación de riesgo</th><td>{{ t.risk_score if t.risk_score is number else "no disponible" }}</td></tr>
+    <tr><th>Motivos del riesgo</th><td>{% if t.risk_flags is undefined or t.risk_flags is none %}no disponible{% elif not t.risk_flags %}ninguno{% else %}{{ t.risk_flags | join(", ") }}{% endif %}</td></tr>
+    <tr><th>Creada por</th><td>{{ t.created_by or "no disponible" }}</td></tr>
+    <tr><th>Liquidada (UTC)</th><td>{{ t.settled_at[:16] | replace("T", " ") if t.settled_at else "no disponible" }}</td></tr>
+    <tr><th>Tarjeta</th><td>{% if t.card_id %}<a href="{{ url_for('consultar_tarjeta', id_tarjeta=t.card_id) }}">Consultar la tarjeta</a>{% else %}no disponible{% endif %}</td></tr>
+    <tr><th>Referencia</th><td>{{ t.id or "no disponible" }}</td></tr>
+  </table>
+
+  <p><a href="{{ url_for('listar_transacciones') }}">Volver a la lista de transacciones</a></p>
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

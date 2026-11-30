@@ -2,11 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Transacciones</title>
+  <title>Listar transacciones</title>
 </head>
 <body>
-  <h1>Transacciones</h1>
-  <p>Consultado el {{ hora }}. <a href="{{ url_for('transacciones') }}">Actualizar</a></p>
+  <h1>Listar transacciones</h1>
+  {% for mensaje in get_flashed_messages() %}
+    <p><strong>{{ mensaje }}</strong></p>
+  {% endfor %}
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('listar_transacciones') }}">Actualizar</a></p>
 
   {% if transacciones is none %}
     <p>No se han podido cargar las transacciones. Inténtalo más tarde.</p>
@@ -19,6 +22,7 @@
         <th>Comercio</th>
         <th>Importe</th>
         <th>Estado</th>
+        <th>Detalle</th>
       </tr>
       {% for t in transacciones %}
       <tr>
@@ -26,6 +30,7 @@
         <td>{{ t.merchant_name or "no disponible" }}</td>
         <td>{{ t.amount or "no disponible" }} {{ t.currency or "" }}</td>
         <td>{{ t.status or "no disponible" }}</td>
+        <td>{% if t.id %}<a href="{{ url_for('consultar_transaccion', id_transaccion=t.id) }}">Consultar</a>{% else %}no disponible{% endif %}</td>
       </tr>
       {% endfor %}
     </table>

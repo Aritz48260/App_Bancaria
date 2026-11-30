@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Solicitar desbloqueo de tarjeta</title>
+</head>
+<body>
+  <h1>Solicitar desbloqueo de tarjeta</h1>
+
+  <p>Tarjeta principal: {{ t.masked_pan or "no disponible" }}, estado {{ estados.get(t.status, t.status) or "no disponible" }}.</p>
+
+  {% if t.status != "BLOCKED" %}
+    <p>Tu tarjeta principal no está bloqueada, así que no hay nada que desbloquear.</p>
+  {% else %}
+    <p>El banco no la desbloquea al momento: crea una alerta para que un administrador la revise.</p>
+
+    <form method="post">
+      {# Código CSRF: demuestra que el formulario sale de nuestra página (técnico, apartado 5) #}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>
+        <label>Motivo (de 3 a 280 caracteres):<br>
+          <textarea name="motivo" rows="4" cols="50" minlength="3" maxlength="280" required></textarea>
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" name="confirmo" value="si" required>
+          Confirmo que quiero pedir el desbloqueo de esta tarjeta
+        </label>
+      </p>
+      <button type="submit">Solicitar desbloqueo</button>
+    </form>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Autorizar transacción</title>
+</head>
+<body>
+  <h1>Autorizar transacción</h1>
+
+  {% if not tarjetas %}
+    <p>No tienes tarjetas virtuales activas. Crea una primero.</p>
+  {% else %}
+    <p>Es una compra de prueba con una de tus tarjetas virtuales: el banco decide si la aprueba o la deniega, y la apunta en tus transacciones.</p>
+
+    <form method="post">
+      {# Código CSRF: demuestra que el formulario sale de nuestra página (técnico, apartado 5) #}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>
+        <label>Tarjeta:
+          <select name="id_tarjeta" required>
+            <option value="">Elige una tarjeta</option>
+            {% for t in tarjetas %}
+              <option value="{{ t.id }}">{{ t.masked_pan }}, {% if t.is_single_use %}un solo uso{% else %}permanente{% endif %}, disponible {{ t.available_limit }} €</option>
+            {% endfor %}
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>Importe en euros (de 0,01 a 5000):
+          <input type="number" name="importe" min="0.01" max="5000" step="0.01" required>
+        </label>
+      </p>
+      <p>
+        <label>Comercio:
+          <input type="text" name="comercio" minlength="2" maxlength="120" required>
+        </label>
+      </p>
+      <p>
+        <label>País del comercio (2 letras):
+          <input type="text" name="pais" value="ES" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" required>
+        </label>
+      </p>
+      <p>
+        <label>Tipo de comercio (MCC, 4 cifras):
+          <input type="text" name="mcc" minlength="4" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" required>
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" name="confirmo" value="si" required>
+          Confirmo que quiero hacer esta compra con esta tarjeta
+        </label>
+      </p>
+      <button type="submit">Autorizar compra</button>
+    </form>
+  {% endif %}
+
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

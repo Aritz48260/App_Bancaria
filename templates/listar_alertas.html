@@ -2,11 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Alertas de seguridad</title>
+  <title>Listar alertas</title>
 </head>
 <body>
-  <h1>Alertas de seguridad</h1>
-  <p>Consultado el {{ hora }}. <a href="{{ url_for('alertas') }}">Actualizar</a></p>
+  <h1>Listar alertas</h1>
+  {% for mensaje in get_flashed_messages() %}
+    <p><strong>{{ mensaje }}</strong></p>
+  {% endfor %}
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('listar_alertas') }}">Actualizar</a></p>
 
   {% if alertas is none %}
     <p>No se han podido cargar las alertas. Inténtalo más tarde.</p>
@@ -19,6 +22,7 @@
         <th>Alerta</th>
         <th>Nivel</th>
         <th>Estado</th>
+        <th>Detalle</th>
       </tr>
       {% for a in alertas %}
       <tr>
@@ -26,6 +30,7 @@
         <td>{{ a.title or "no disponible" }}</td>
         <td>{{ a.severity or "no disponible" }}</td>
         <td>{{ a.status or "no disponible" }}</td>
+        <td>{% if a.id %}<a href="{{ url_for('consultar_alerta', id_alerta=a.id) }}">Consultar</a>{% else %}no disponible{% endif %}</td>
       </tr>
       {% endfor %}
     </table>

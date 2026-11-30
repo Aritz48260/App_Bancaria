@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Consultar tarjeta</title>
+</head>
+<body>
+  <h1>Consultar tarjeta {{ t.masked_pan or "" }}</h1>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('consultar_tarjeta', id_tarjeta=id_tarjeta) }}">Actualizar</a></p>
+
+  <table border="1" cellpadding="6">
+    <tr><th>Tipo</th><td>{{ tipos.get(t.type, t.type) or "no disponible" }}</td></tr>
+    <tr><th>Número</th><td>{{ t.masked_pan or "no disponible" }}</td></tr>
+    <tr><th>Estado</th><td>{{ estados.get(t.status, t.status) or "no disponible" }}</td></tr>
+    <tr><th>Uso</th><td>{% if t.is_single_use is sameas true %}Un solo uso{% elif t.is_single_use is sameas false %}Permanente{% else %}no disponible{% endif %}</td></tr>
+    <tr><th>Límite (€)</th><td>{{ t.credit_limit or "no disponible" }}</td></tr>
+    <tr><th>Disponible (€)</th><td>{{ t.available_limit or "no disponible" }}</td></tr>
+    <tr><th>Tipos de comercio permitidos (MCC)</th><td>{{ t.allowed_mcc or "no disponible" }}</td></tr>
+    <tr><th>Solo en el comercio</th><td>{{ t.merchant_restriction or "no disponible" }}</td></tr>
+    <tr><th>Último uso (UTC)</th><td>{{ t.last_used_at[:16] | replace("T", " ") if t.last_used_at else "no disponible" }}</td></tr>
+    <tr><th>Caduca (UTC)</th><td>{{ t.expires_at[:16] | replace("T", " ") if t.expires_at else "no disponible" }}</td></tr>
+    <tr><th>Creada (UTC)</th><td>{{ t.created_at[:16] | replace("T", " ") if t.created_at else "no disponible" }}</td></tr>
+    <tr><th>Último cambio (UTC)</th><td>{{ t.updated_at[:16] | replace("T", " ") if t.updated_at else "no disponible" }}</td></tr>
+    <tr><th>Referencia</th><td>{{ t.id or "no disponible" }}</td></tr>
+  </table>
+
+  <p><a href="{{ url_for('listar_tarjetas') }}">Volver a la lista de tarjetas</a></p>
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

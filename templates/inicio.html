@@ -7,20 +7,24 @@
 <body>
   <h1>Mi banco</h1>
 
-  {% if session.usuario %}
-    <p>Has iniciado sesión como <strong>{{ session.nombre }}</strong> ({{ session.usuario }}).</p>
-    <form method="post" action="{{ url_for('logout') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Cerrar sesión</button>
-    </form>
-  {% else %}
-    <p><a href="{{ url_for('login') }}">Iniciar sesión</a></p>
-  {% endif %}
+  <p>Has iniciado sesión como <strong>{{ session.nombre }}</strong> ({{ session.usuario }}), con el rol <strong>{{ session.rol }}</strong>.</p>
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Cerrar sesión</button>
+  </form>
 
-  <p><a href="{{ url_for('tarjetas') }}">Ver mis tarjetas</a></p>
-  <p><a href="{{ url_for('transacciones') }}">Ver transacciones</a></p>
-  <p><a href="{{ url_for('alertas') }}">Ver alertas de seguridad</a></p>
-  <p><a href="{{ url_for('crear_tarjeta') }}">Crear tarjeta virtual</a></p>
-  <p><a href="{{ url_for('revocar_tarjeta') }}">Revocar tarjeta virtual</a></p>
+  <p><a href="{{ url_for('consultar_identidad_del_grupo') }}">Consultar identidad del grupo</a></p>
+  <p><a href="{{ url_for('listar_tarjetas') }}">Listar tarjetas</a></p>
+  <p><a href="{{ url_for('listar_transacciones') }}">Listar transacciones</a></p>
+  <p><a href="{{ url_for('listar_alertas') }}">Listar alertas</a></p>
+  {# Consulta no ve las operaciones. Es solo para que no le salgan: lo que de verdad
+     se lo impide es exigir_rol, en app.py #}
+  {% if session.rol == "gestion" %}
+  <p><a href="{{ url_for('crear_tarjeta_virtual') }}">Crear tarjeta virtual</a></p>
+  <p><a href="{{ url_for('autorizar_transaccion') }}">Autorizar transacción</a></p>
+  <p><a href="{{ url_for('revocar_tarjeta_virtual') }}">Revocar tarjeta virtual</a></p>
+  <p><a href="{{ url_for('solicitar_desbloqueo_de_tarjeta') }}">Solicitar desbloqueo de tarjeta</a></p>
+  <p><a href="{{ url_for('confirmar_alerta') }}">Confirmar alerta</a></p>
+  {% endif %}
 </body>
 </html>

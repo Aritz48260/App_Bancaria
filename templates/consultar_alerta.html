@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Consultar alerta</title>
+</head>
+<body>
+  <h1>Consultar alerta: {{ a.title or "sin título" }}</h1>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('consultar_alerta', id_alerta=id_alerta) }}">Actualizar</a></p>
+
+  <table border="1" cellpadding="6">
+    <tr><th>Fecha (UTC)</th><td>{{ a.created_at[:16] | replace("T", " ") if a.created_at else "no disponible" }}</td></tr>
+    <tr><th>Alerta</th><td>{{ a.title or "no disponible" }}</td></tr>
+    <tr><th>Descripción</th><td>{{ a.description or "no disponible" }}</td></tr>
+    <tr><th>Tipo</th><td>{{ a.type or "no disponible" }}</td></tr>
+    <tr><th>Nivel</th><td>{{ a.severity or "no disponible" }}</td></tr>
+    <tr><th>Estado</th><td>{{ a.status or "no disponible" }}</td></tr>
+    <tr><th>Qué se recomienda hacer</th><td>{{ a.recommended_action or "no disponible" }}</td></tr>
+    <tr><th>Resuelta (UTC)</th><td>{{ a.resolved_at[:16] | replace("T", " ") if a.resolved_at else "no disponible" }}</td></tr>
+    <tr><th>Transacción</th><td>{% if a.transaction_id %}<a href="{{ url_for('consultar_transaccion', id_transaccion=a.transaction_id) }}">Consultar la transacción</a>{% else %}no disponible{% endif %}</td></tr>
+    <tr><th>Referencia</th><td>{{ a.id or "no disponible" }}</td></tr>
+  </table>
+
+  <p><a href="{{ url_for('listar_alertas') }}">Volver a la lista de alertas</a></p>
+  <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+</body>
+</html>

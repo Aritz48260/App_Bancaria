@@ -2,14 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Mis tarjetas</title>
+  <title>Listar tarjetas</title>
 </head>
 <body>
-  <h1>Mis tarjetas</h1>
+  <h1>Listar tarjetas</h1>
   {% for mensaje in get_flashed_messages() %}
     <p><strong>{{ mensaje }}</strong></p>
   {% endfor %}
-  <p>Consultado el {{ hora }}. <a href="{{ url_for('tarjetas') }}">Actualizar</a></p>
+  <p>Consultado el {{ hora }}. <a href="{{ url_for('listar_tarjetas') }}">Actualizar</a></p>
 
   {% if tarjetas is none %}
     <p>No se han podido cargar las tarjetas. Inténtalo más tarde.</p>
@@ -25,6 +25,7 @@
         <th>Disponible (€)</th>
         <th>Caduca</th>
         <th>Referencia</th>
+        <th>Detalle</th>
       </tr>
       {% for t in tarjetas %}
       <tr>
@@ -35,6 +36,7 @@
         <td>{{ t.available_limit or "no disponible" }}</td>
         <td>{{ t.expires_at[:10] if t.expires_at else "no disponible" }}</td>
         <td>{{ t.id or "no disponible" }}</td>
+        <td>{% if t.id %}<a href="{{ url_for('consultar_tarjeta', id_tarjeta=t.id) }}">Consultar</a>{% else %}no disponible{% endif %}</td>
       </tr>
       {% endfor %}
     </table>

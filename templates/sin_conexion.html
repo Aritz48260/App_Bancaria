@@ -9,7 +9,7 @@
   <p>No se ha podido conectar con el banco. Puede que no haya conexión o que el banco esté caído.</p>
   <p>Si estabas haciendo una operación, mira tus tarjetas antes de repetirla, por si llegó a hacerse.</p>
 
-  <p><a href="{{ url_for(request.endpoint) }}">Reintentar</a></p>
+  <p><a href="{{ url_for(request.endpoint, **request.view_args) }}">Reintentar</a></p>
   <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
 </body>
 </html>
