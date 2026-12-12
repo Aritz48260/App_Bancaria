@@ -1,30 +1,31 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <title>Mi banco</title>
-</head>
-<body>
-  <h1>Mi banco</h1>
+  <!doctype html>
+  <html lang="es">
+  <head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css') }}">
+    <meta charset="utf-8">
+    <title>Mi banco</title>
+  </head>
+  <body>
+    <h1>Mi banco</h1>
 
-  <p>Has iniciado sesión como <strong>{{ session.nombre }}</strong> ({{ session.usuario }}), con el rol <strong>{{ session.rol }}</strong>.</p>
-  <form method="post" action="{{ url_for('logout') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">Cerrar sesión</button>
-  </form>
+    <p>Has iniciado sesión como <strong>{{ session.nombre }}</strong> ({{ session.usuario }}), con el rol <strong>{{ session.rol }}</strong>.</p>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Cerrar sesión</button>
+    </form>
 
-  <p><a href="{{ url_for('consultar_identidad_del_grupo') }}">Consultar identidad del grupo</a></p>
-  <p><a href="{{ url_for('listar_tarjetas') }}">Listar tarjetas</a></p>
-  <p><a href="{{ url_for('listar_transacciones') }}">Listar transacciones</a></p>
-  <p><a href="{{ url_for('listar_alertas') }}">Listar alertas</a></p>
-  {# Consulta no ve las operaciones. Es solo para que no le salgan: lo que de verdad
-     se lo impide es exigir_rol, en app.py #}
-  {% if session.rol == "gestion" %}
-  <p><a href="{{ url_for('crear_tarjeta_virtual') }}">Crear tarjeta virtual</a></p>
-  <p><a href="{{ url_for('autorizar_transaccion') }}">Autorizar transacción</a></p>
-  <p><a href="{{ url_for('revocar_tarjeta_virtual') }}">Revocar tarjeta virtual</a></p>
-  <p><a href="{{ url_for('solicitar_desbloqueo_de_tarjeta') }}">Solicitar desbloqueo de tarjeta</a></p>
-  <p><a href="{{ url_for('confirmar_alerta') }}">Confirmar alerta</a></p>
-  {% endif %}
-</body>
-</html>
+    <p><a href="{{ url_for('consultar_identidad_del_grupo') }}">Consultar identidad del grupo</a></p>
+    <p><a href="{{ url_for('listar_tarjetas') }}">Listar tarjetas</a></p>
+    <p><a href="{{ url_for('listar_transacciones') }}">Listar transacciones</a></p>
+    <p><a href="{{ url_for('listar_alertas') }}">Listar alertas</a></p>
+    {# Consulta no ve las operaciones. Es solo para que no le salgan: lo que de verdad
+      se lo impide es exigir_rol, en app.py #}
+    {% if session.rol == "gestion" %}
+    <p><a href="{{ url_for('crear_tarjeta_virtual') }}">Crear tarjeta virtual</a></p>
+    <p><a href="{{ url_for('autorizar_transaccion') }}">Autorizar transacción</a></p>
+    <p><a href="{{ url_for('revocar_tarjeta_virtual') }}">Revocar tarjeta virtual</a></p>
+    <p><a href="{{ url_for('solicitar_desbloqueo_de_tarjeta') }}">Solicitar desbloqueo de tarjeta</a></p>
+    <p><a href="{{ url_for('confirmar_alerta') }}">Confirmar alerta</a></p>
+    {% endif %}
+  </body>
+  </html>

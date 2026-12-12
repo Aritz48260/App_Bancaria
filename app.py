@@ -81,8 +81,9 @@ def sesion_con_caducidad():
         session.clear()
 
 
-# Sin sesión no se ve ninguna página, salvo estas dos (las del login): se deniega por defecto
-PUBLICAS = ("login", "callback")
+# Sin sesión no se ve ninguna página, salvo las del login: se deniega por defecto.
+# "static" (el CSS y la música) también pasa: no tiene nada privado y lo usan todas las páginas
+PUBLICAS = ("login", "callback", "static")
 # Segunda cookie, sin datos: solo dice "aquí hubo una sesión", para poder avisar de que ha caducado
 AVISO = "banco_habia_sesion"
 
@@ -117,7 +118,7 @@ PARA_CONSULTA = ("inicio", "consultar_identidad_del_grupo", "listar_tarjetas", "
 def exigir_rol():
     rol = session.get("rol")
     if request.endpoint in PUBLICAS or request.endpoint == "logout":
-        return None  # entrar y salir siempre se puede
+        return None  # entrar, salir y cargar el CSS siempre se puede
     if rol == "gestion" or (rol == "consulta" and request.endpoint in PARA_CONSULTA):
         return None  # puede pasar
     registrar("DENEGADO", "su rol no lo permite")
@@ -519,7 +520,10 @@ def callback():
     else:
         registrar("DENEGADO", "sin rol consulta ni gestion", usuario=datos.get("preferred_username"))
         texto = "Tu usuario no tiene permiso para usar esta app: le falta el rol consulta o gestion en Keycloak."
-        return render_template("resultado.html", titulo="Sin permiso", texto=texto), 403
+        # Keycloak sigue con la sesión abierta, así que "Volver al inicio" te volvería a meter con este
+        # mismo usuario. Por eso aquí el enlace es para cerrar la sesión allí y poder entrar con otro
+        salida = auth.direccion_de_salida(url_for("inicio", _external=True))
+        return render_template("resultado.html", titulo="Sin permiso", texto=texto, salida=salida), 403
 
     session.permanent = True
     session["usuario"] = datos.get("preferred_username")

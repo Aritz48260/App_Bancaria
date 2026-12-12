@@ -1,12 +1,18 @@
 <!doctype html>
 <html lang="es">
 <head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css') }}">
   <meta charset="utf-8">
   <title>{{ titulo }}</title>
 </head>
 <body>
   <h1>{{ titulo }}</h1>
   <pre>{{ texto }}</pre>
+  {# Solo para el usuario sin rol: tiene que cerrar la sesión de Keycloak para poder entrar con otro #}
+  {% if salida %}
+  <p><a href="{{ salida }}">Cerrar sesión para entrar con otro usuario</a></p>
+  {% else %}
   <p><a href="{{ url_for('inicio') }}">Volver al inicio</a></p>
+  {% endif %}
 </body>
 </html>

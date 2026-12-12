@@ -76,11 +76,10 @@ def volver_de_keycloak():
     return token["userinfo"]
 
 
-def salir_de_keycloak(vuelta):
-    # Cierra la sesión en Keycloak, para que no te deje volver a entrar sin
-    # contraseña. Como no guardamos el ID token, Keycloak pide confirmarlo, y
-    # luego te devuelve a "vuelta", que tiene que estar apuntada en el cliente
-    # (Valid post logout redirect URIs).
+def direccion_de_salida(vuelta):
+    # La dirección para cerrar la sesión en Keycloak. Como no guardamos el ID token,
+    # Keycloak pide confirmarlo, y luego te devuelve a "vuelta", que tiene que estar
+    # apuntada en el cliente (Valid post logout redirect URIs).
     # Devuelve None si no se puede hablar con Keycloak.
     try:
         salida = oauth.keycloak.load_server_metadata()["end_session_endpoint"]
@@ -88,4 +87,13 @@ def salir_de_keycloak(vuelta):
         print("No se ha podido conectar con Keycloak:", type(error).__name__)
         return None
     datos = {"client_id": CLIENT_ID, "post_logout_redirect_uri": vuelta}
-    return redirect(salida + "?" + urlencode(datos))
+    return salida + "?" + urlencode(datos)
+
+
+def salir_de_keycloak(vuelta):
+    # Cierra la sesión en Keycloak, para que no te deje volver a entrar sin contraseña.
+    # Devuelve None si no se puede hablar con Keycloak.
+    direccion = direccion_de_salida(vuelta)
+    if direccion is None:
+        return None
+    return redirect(direccion)
